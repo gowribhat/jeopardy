@@ -31,6 +31,15 @@ expect(errors.length === 0, "quiz errors:\n" + errors.join("\n"));
 expect(Array.isArray(QUIZ.categories) && QUIZ.categories.length > 0, "categories missing");
 expect(Array.isArray(QUIZ.questions) && QUIZ.questions.length > 0, "questions missing");
 
+[
+  ["xmas-nicholas", "Transcontinental country."],
+  ["world-nepal", "Known for sherpas and gurkhas."],
+  ["xmas-passports", "The country claims the sea bed of the North Pole."]
+].forEach(function (expected) {
+  var question = QuizGame.questionById(QUIZ, expected[0]);
+  expect(question && question.hint === expected[1], expected[0] + " should have its intended hint");
+});
+
 var blankMedia = {};
 QUIZ.questions.forEach(function (q) {
   (q.media || []).forEach(function (group) {
@@ -46,11 +55,26 @@ var todos = QUIZ.questions.filter(function (q) {
   return QuizGame.isIncomplete(q, blankMedia);
 });
 var todoWithPlaceholder = QUIZ.questions.filter(function (q) {
-  return !QuizGame.usableAnswers(q).length;
+  return !q.hideAnswerText && !QuizGame.usableAnswers(q).length;
 });
 todoWithPlaceholder.forEach(function (q) {
   expect(QuizGame.isIncomplete(q, blankMedia), q.id + " with TODO answer should be marked incomplete");
 });
+
+var mediaReady = {};
+QUIZ.questions.forEach(function (q) {
+  (q.media || []).forEach(function (group) {
+    mediaReady[group.key] = {
+      done: true,
+      source: group.sources.length ? group.sources[0] : null
+    };
+  });
+});
+var grapes = QUIZ.questions.filter(function (q) {
+  return q.id === "sg-grapes";
+})[0];
+expect(grapes && !QuizGame.isIncomplete(grapes, mediaReady), "required video can complete a textless-answer clue");
+expect(QuizGame.isIncomplete(grapes, blankMedia), "textless-answer clue still needs its required media");
 
 expect(QuizGame.formatAmount(100, { scoreMode: "points" }) === "100 points", "points label");
 expect(QuizGame.safeMediaSrc("../secret.jpg") === "", "block parent paths");
@@ -60,6 +84,36 @@ expect(
   QuizGame.youtubeVideoId("https://www.youtube.com/watch?v=EzUjghLO3qc") === "EzUjghLO3qc",
   "parse YouTube watch urls"
 );
+
+var timedQuiz = {
+  categories: ["Video"],
+  questions: [
+    {
+      id: "timed-video",
+      category: "Video",
+      points: 100,
+      status: "ready",
+      answerType: "one",
+      media: [
+        {
+          sources: [
+            { kind: "youtube", videoId: "EzUjghLO3qc", startAt: 42, endAt: 55, autoplay: true }
+          ]
+        }
+      ]
+    }
+  ]
+};
+QuizGame.prepareQuiz(timedQuiz);
+expect(
+  timedQuiz.questions[0].media[0].sources[0].startAt === 42 &&
+  timedQuiz.questions[0].media[0].sources[0].endAt === 55 &&
+  timedQuiz.questions[0].media[0].sources[0].autoplay,
+  "preserve video timing and autoplay through quiz preparation"
+);
+expect(QuizGame.validateQuiz(timedQuiz).length === 0, "accept valid video timing");
+timedQuiz.questions[0].media[0].sources[0].endAt = 42;
+expect(QuizGame.validateQuiz(timedQuiz).length > 0, "reject an end time that is not after the start");
 
 if (failed) {
   console.error(failed + " check(s) failed.");

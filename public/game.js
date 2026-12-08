@@ -94,6 +94,38 @@
       return q.id + " has an unknown participation.";
     }
     if (!Number.isInteger(q.points) || q.points <= 0) return q.id + " needs a positive whole-number point value.";
+    if (q.hideAnswerText) {
+      var hasRequiredAnswerMedia = (Array.isArray(q.media) ? q.media : []).some(function (group) {
+        return group && group.required && group.show === "answer";
+      });
+      if (!hasRequiredAnswerMedia) return q.id + " hides answer text but needs required answer media.";
+    }
+    var mediaProblem = "";
+    (Array.isArray(q.media) ? q.media : []).forEach(function (group) {
+      (group && Array.isArray(group.sources) ? group.sources : []).forEach(function (source) {
+        var problem = mediaTimingProblem(source);
+        if (problem && !mediaProblem) mediaProblem = problem;
+      });
+    });
+    if (mediaProblem) return q.id + " " + mediaProblem;
+    return "";
+  }
+
+  function mediaTimingProblem(source) {
+    if (!source || (source.startAt == null && source.endAt == null)) return "";
+    if (source.kind !== "video" && source.kind !== "youtube") {
+      return "can only set startAt and endAt on video or YouTube media.";
+    }
+    if (source.startAt != null && (!Number.isInteger(source.startAt) || source.startAt < 0)) {
+      return "needs startAt to be a non-negative whole number of seconds.";
+    }
+    if (source.endAt != null && (!Number.isInteger(source.endAt) || source.endAt < 0)) {
+      return "needs endAt to be a non-negative whole number of seconds.";
+    }
+    var startAt = source.startAt == null ? 0 : source.startAt;
+    if (source.endAt != null && source.endAt <= startAt) {
+      return "needs endAt to be later than startAt.";
+    }
     return "";
   }
 
@@ -110,7 +142,7 @@
   function isIncomplete(q, media) {
     if (!q) return true;
     if (q.status === "draft") return true;
-    if (!usableAnswers(q).length) return true;
+    if (!q.hideAnswerText && !usableAnswers(q).length) return true;
     return missingRequiredMedia(q, media).length > 0;
   }
 
@@ -131,14 +163,20 @@
                 src: "youtube:" + videoId,
                 kind: "youtube",
                 videoId: videoId,
-                alt: cleanText(source && source.alt)
+                alt: cleanText(source && source.alt),
+                startAt: source.startAt,
+                endAt: source.endAt,
+                autoplay: Boolean(source.autoplay)
               };
             }
             var kind = source && (source.kind === "video" || source.kind === "audio") ? source.kind : "image";
             return {
               src: safeMediaSrc(source && source.src),
               kind: kind,
-              alt: cleanText(source && source.alt)
+              alt: cleanText(source && source.alt),
+              startAt: source && source.startAt,
+              endAt: source && source.endAt,
+              autoplay: Boolean(source && source.autoplay)
             };
           })
           .filter(function (source) {
@@ -258,7 +296,7 @@
   function defaultState() {
     return {
       teams: [createTeam(1), createTeam(2)],
-      scoreMode: "points",
+      scoreMode: "money",
       customLabel: "",
       usedIds: [],
       screen: "setup",
@@ -360,7 +398,7 @@
     }
     return {
       teams: teams,
-      scoreMode: raw.scoreMode === "money" || raw.scoreMode === "custom" || raw.scoreMode === "points" ? raw.scoreMode : "points",
+      scoreMode: "money",
       customLabel: cleanText(raw.customLabel).slice(0, 24),
       usedIds: usedIds,
       screen: screen,

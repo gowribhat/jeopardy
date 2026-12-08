@@ -16,6 +16,7 @@
   var state = QuizGame.normalizeState(loadRaw(), QUIZ);
   var ui = {
     focusKey: "",
+    hintVisible: false,
     confirm: null,
     lightbox: null,
     maskActual: true,
@@ -46,12 +47,17 @@
   }
 
   function h(tag, props) {
-    var node = document.createElement(tag);
+    var node = tag === "svg" || tag === "path"
+      ? document.createElementNS("http://www.w3.org/2000/svg", tag)
+      : document.createElement(tag);
     var p = props || {};
     Object.keys(p).forEach(function (key) {
       var value = p[key];
       if (value == null) return;
-      if (key === "class") node.className = String(value);
+      if (key === "class") {
+        if (node.namespaceURI === "http://www.w3.org/2000/svg") node.setAttribute("class", String(value));
+        else node.className = String(value);
+      }
       else if (key === "dataset" && typeof value === "object") {
         Object.keys(value).forEach(function (dataKey) {
           if (value[dataKey] != null) node.dataset[dataKey] = String(value[dataKey]);
@@ -270,8 +276,6 @@
   }
 
   function screenLabel() {
-    if (state.screen === "setup") return "Host setup";
-    if (state.screen === "board") return "Board";
     if (state.screen === "final") return "Final scores";
     if (state.screen === "question" && state.active && state.active.review) return "Played clue";
     return "";
@@ -396,21 +400,9 @@
   }
 
   function setupView() {
-    var problems = QuizGame.validateQuiz(QUIZ);
     return h(
       "main",
       { class: "panel setup", id: "main" },
-      h("p", { class: "lede" }, "For the host. Teams answer out loud. You reveal the answer and give the points."),
-      h(
-        "ol",
-        { class: "steps" },
-        h("li", {}, "Name the teams. Add or remove them until the list matches the room."),
-        h("li", {}, "Choose what scores are called. Points is the usual choice."),
-        h("li", {}, "Start the game and click a point value."),
-        h("li", {}, "Reveal the answer, choose the team, and add the points.")
-      ),
-      problems.length ? problemAlert(problems) : null,
-      mediaAlert(),
       h("h2", {}, "Teams"),
       state.teams.map(function (team, index) {
         return h(
@@ -445,29 +437,6 @@
         },
         "Add team"
       ),
-      h("h2", {}, "Score label"),
-      h(
-        "div",
-        { class: "choice-row" },
-        scoreChoice("points", "Points", "mode-points"),
-        scoreChoice("money", "$", "mode-money"),
-        scoreChoice("custom", "Custom word", "mode-custom")
-      ),
-      state.scoreMode === "custom"
-        ? h(
-            "label",
-            { class: "field" },
-            "Word shown after the score",
-            h("input", {
-              type: "text",
-              maxlength: "24",
-              value: state.customLabel,
-              placeholder: "stars",
-              dataset: { bind: "custom-label", focus: "custom-label" }
-            })
-          )
-        : null,
-      h("p", { id: "label-preview" }, "Scores will look like: " + QuizGame.formatAmount(100, state)),
       h(
         "div",
         { class: "btn-row" },
@@ -476,144 +445,7 @@
           { class: "btn btn-primary btn-large", dataset: { action: "start" } },
           state.started ? "Back to the game" : "Start the game"
         )
-      ),
-      draftFold(),
-      optionalFold()
-    );
-  }
-
-  function scoreChoice(value, label, focus) {
-    return h(
-      "label",
-      { class: "pick" },
-      h("input", {
-        type: "radio",
-        name: "score-mode",
-        value: value,
-        checked: state.scoreMode === value,
-        dataset: { bind: "score-mode", focus: focus }
-      }),
-      label
-    );
-  }
-
-  function problemAlert(problems) {
-    return h(
-      "div",
-      { class: "alert", role: "alert" },
-      h("h2", { class: "alert-title" }, "Fix questions.js"),
-      h(
-        "ul",
-        {},
-        problems.map(function (problem) {
-          return h("li", {}, problem);
-        })
       )
-    );
-  }
-
-  function mediaAlert() {
-    var rows = [];
-    var pending = false;
-    QUIZ.questions.forEach(function (q) {
-      if (QuizGame.structuralProblem(q, QUIZ)) return;
-      var missing = QuizGame.missingRequiredMedia(q, ui.media);
-      if (!missing.length) return;
-      var lines = [];
-      missing.forEach(function (group) {
-        var item = ui.media[group.key];
-        if (!item || !item.done) {
-          pending = true;
-          lines.push("Checking files…");
-        } else {
-          lines.push(QuizGame.missingFilesText(group));
-        }
-      });
-      rows.push({ q: q, lines: lines });
-    });
-    if (!rows.length && !pending) return null;
-    return h(
-      "div",
-      { class: "alert" },
-      h("h2", { class: "alert-title" }, "Media needed"),
-      h(
-        "p",
-        {},
-        "These clues are on the board and marked TODO until the files are added. Put this list away before the room can read it, because a file name can give an answer away."
-      ),
-      pending && !rows.length ? h("p", {}, "Checking pictures and clips…") : null,
-      h(
-        "ul",
-        {},
-        rows.map(function (row) {
-          return h(
-            "li",
-            {},
-            h("strong", {}, row.q.category + ". "),
-            row.q.prompt,
-            h(
-              "div",
-              { class: "why" },
-              row.lines.filter(function (line, index, all) {
-                return all.indexOf(line) === index;
-              }).join(" ")
-            )
-          );
-        })
-      )
-    );
-  }
-
-  function draftFold() {
-    var todos = QUIZ.questions.filter(function (q) {
-      return onBoard(q) && QuizGame.isIncomplete(q, ui.media);
-    });
-    if (!todos.length) return null;
-    return h(
-      "details",
-      { class: "fold" },
-      h("summary", {}, "Still TODO on the board (" + todos.length + ")"),
-      h(
-        "ul",
-        {},
-        todos.map(function (q) {
-          var why = q.holdNote || (!QuizGame.usableAnswers(q).length
-            ? "Answer is still TODO — replace it in questions.js."
-            : "Required media is missing, or this clue is still a draft.");
-          return h("li", {}, h("strong", {}, q.category + ". "), q.prompt, h("div", { class: "why" }, why));
-        })
-      )
-    );
-  }
-
-  function optionalFold() {
-    var items = [];
-    var pending = false;
-    QUIZ.questions.forEach(function (q) {
-      (q.media || []).forEach(function (group) {
-        if (group.required) return;
-        var item = ui.media[group.key];
-        if (!item || !item.done) {
-          pending = true;
-          return;
-        }
-        if (!item.source) items.push(q.category + ": " + QuizGame.missingFilesText(group));
-      });
-    });
-    if (!items.length && !pending) return null;
-    return h(
-      "details",
-      { class: "fold" },
-      h("summary", {}, "Optional files you can add (" + items.length + ")"),
-      pending ? h("p", {}, "Checking optional files…") : null,
-      h(
-        "ul",
-        {},
-        items.map(function (item) {
-          return h("li", {}, item);
-        })
-      ),
-      h("p", { class: "why" }, "The clue can be played without these. It shows the file automatically after you add it and refresh.")
     );
   }
 
@@ -700,6 +532,37 @@
     var showAnswerMedia = Boolean(revealed && answerMedia);
     var activeMedia = showAnswerMedia ? answerMedia : questionMedia;
     var textOnly = !activeMedia;
+    var hintControl = q.hint
+      ? h(
+          "div",
+          { class: "hint-control" },
+          h(
+            "button",
+            {
+              class: "hint-toggle",
+              type: "button",
+              dataset: { action: "toggle-hint", focus: "hint-toggle" },
+              "aria-expanded": ui.hintVisible ? "true" : "false",
+              "aria-controls": "clue-hint",
+              "aria-label": ui.hintVisible ? "Hide hint" : "Show hint",
+              title: ui.hintVisible ? "Hide hint" : "Show hint"
+            },
+            h(
+              "svg",
+              {
+                class: "hint-icon",
+                viewBox: "0 0 24 24",
+                "aria-hidden": "true",
+                focusable: "false"
+              },
+              h("path", {
+                d: "M12 2a7 7 0 0 0-4 12.74c.62.46 1 1.19 1 1.97V17h6v-.29c0-.78.38-1.51 1-1.97A7 7 0 0 0 12 2zm-3 16h6v1H9zm1 2h4a2 2 0 0 1-4 0z"
+              })
+            )
+          ),
+          h("p", { class: "hint-text", id: "clue-hint", hidden: !ui.hintVisible }, q.hint)
+        )
+      : null;
     var heading = h(
       "div",
       { class: "clue-heading" },
@@ -726,9 +589,14 @@
     var playColumn = h(
       "div",
       { class: "clue-main" + (textOnly ? " clue-main-centered" : "") },
-      h("h2", { class: "prompt" }, q.prompt || ""),
+      h(
+        "div",
+        { class: "prompt-row" },
+        h("h2", { class: "prompt" }, q.prompt || ""),
+        hintControl
+      ),
       activeMedia,
-      revealed ? answerView(q) : null,
+      revealed && !q.hideAnswerText ? answerView(q) : null,
       optionView(q, revealed),
       !revealed && !review ? stageActions(false) : null
     );
@@ -803,7 +671,9 @@
     if (!QuizGame.isIncomplete(q, ui.media)) return null;
     var reasons = [];
     if (q.status === "draft") reasons.push("This clue is still marked draft.");
-    if (!QuizGame.usableAnswers(q).length) reasons.push("Answer is still TODO — check or fill it in before the party.");
+    if (!q.hideAnswerText && !QuizGame.usableAnswers(q).length) {
+      reasons.push("Answer is still TODO — check or fill it in before the party.");
+    }
     QuizGame.missingRequiredMedia(q, ui.media).forEach(function (group) {
       var item = ui.media[group.key];
       if (!item || !item.done) reasons.push("Checking required media…");
@@ -896,11 +766,17 @@
       );
     } else if (source.kind === "youtube") {
       var title = source.alt || caption || "YouTube clip";
+      var params = ["rel=0"];
+      var startAtValid = Number.isInteger(source.startAt) && source.startAt >= 0;
+      var endAtValid = Number.isInteger(source.endAt) && source.endAt > (startAtValid ? source.startAt : 0);
+      if (startAtValid) params.push("start=" + source.startAt);
+      if (endAtValid) params.push("end=" + source.endAt);
+      if (source.autoplay) params.push("autoplay=1");
       visual = h(
         "div",
         { class: "youtube-frame" },
         h("iframe", {
-          src: "https://www.youtube-nocookie.com/embed/" + source.videoId + "?rel=0",
+          src: "https://www.youtube-nocookie.com/embed/" + source.videoId + "?" + params.join("&"),
           title: title,
           allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
           allowfullscreen: true,
@@ -909,7 +785,27 @@
         })
       );
     } else if (source.kind === "video") {
-      visual = h("video", { src: source.src, controls: true, playsinline: true, preload: "metadata" });
+      var video = h("video", {
+        src: source.src,
+        controls: true,
+        playsinline: true,
+        preload: "metadata",
+        autoplay: Boolean(source.autoplay)
+      });
+      if (Number.isInteger(source.startAt) && source.startAt >= 0) {
+        video.addEventListener("loadedmetadata", function () {
+          video.currentTime = source.startAt;
+        }, { once: true });
+      }
+      if (Number.isInteger(source.endAt) && source.endAt > (Number.isInteger(source.startAt) ? source.startAt : 0)) {
+        video.addEventListener("timeupdate", function () {
+          if (video.currentTime >= source.endAt) {
+            video.pause();
+            video.currentTime = source.endAt;
+          }
+        });
+      }
+      visual = video;
     } else {
       visual = h("audio", { src: source.src, controls: true, preload: "metadata" });
     }
@@ -1239,6 +1135,7 @@
       actual: "",
       closestIds: null
     };
+    ui.hintVisible = false;
     state.screen = "question";
     ui.showDock = true;
     ui.menuOpen = false;
@@ -1524,6 +1421,11 @@
       if (ui.presenting) endPresent();
       else beginPresent();
     } else if (action === "open") openQuestion(btn.dataset.questionId);
+    else if (action === "toggle-hint") {
+      ui.hintVisible = !ui.hintVisible;
+      ui.focusKey = "hint-toggle";
+      render();
+    }
     else if (action === "reveal") reveal();
     else if (action === "back" || action === "back-board") backToBoard();
     else if (action === "award") award(1);
@@ -1563,11 +1465,6 @@
         if (team.id === event.target.dataset.id) team.name = event.target.value.slice(0, 40);
       });
       save();
-    } else if (bind === "custom-label") {
-      state.customLabel = event.target.value.slice(0, 24);
-      save();
-      var preview = document.getElementById("label-preview");
-      if (preview) preview.textContent = "Scores will look like: " + QuizGame.formatAmount(100, state);
     } else if (bind === "amount" && state.active) {
       state.active.amount = event.target.value;
       save();
@@ -1594,11 +1491,7 @@
 
   function onChange(event) {
     var bind = event.target.dataset ? event.target.dataset.bind : "";
-    if (bind === "score-mode") {
-      state.scoreMode = event.target.value;
-      save();
-      render();
-    } else if (bind === "pick-team" && state.active) {
+    if (bind === "pick-team" && state.active) {
       state.active.selected[event.target.dataset.id] = event.target.checked;
       save();
     } else if (bind === "pick-one" && state.active) {

@@ -6,17 +6,13 @@ There is no account, no database, and no connection to another service. Scores s
 
 Clue content lives in `public/questions.js` and media under `public/images/` and `public/media/`. Keep those out of this README so the board is not spoiled in the project docs.
 
-## Play on GitLab Pages
+## Play on GitHub Pages
 
-1. Commit the site and push it to the default branch (`main`).
-2. Open the project in GitLab and go to **Build → Pipelines**. Wait until the pipeline passes.
-3. Open **Deploy → Pages** and use the link GitLab shows there.
+1. In the GitHub repository, open **Settings → Pages** and set the build source to **GitHub Actions**.
+2. Push a commit to `main`, or run **Deploy to GitHub Pages** from the **Actions** tab.
+3. When the deployment finishes, open its `github-pages` environment link or the URL shown under **Settings → Pages**.
 
-That link is the game. Guests do not need it if you are projecting your own screen.
-
-If the pipeline never starts, the project needs a GitLab Runner. If there is no **Pages** page, a GitLab admin needs to turn on GitLab Pages for this server. The job is named `pages` and publishes the `public` folder, which works on current GitLab and on older self-hosted GitLab.
-
-If the Pages site asks you to log in, Pages access control is on. Log in on the host laptop, or ask an admin to widen access. Checking the file list on the start screen can reveal an answer, so do that before the room can read it.
+The workflow publishes the `public` folder. That link is the game; guests do not need it if you are projecting your own screen.
 
 ## Play on the host laptop
 
@@ -59,7 +55,7 @@ Use the exact file name from the clue’s `media` entry, including the extension
 
 If both a video and a picture exist for the same clip, the video is used. For a YouTube clip, the embed needs network access.
 
-On GitLab Pages, commit and push the new file, wait for the pipeline, then refresh the Pages site.
+On GitHub Pages, commit and push the new file to `main`, wait for the deployment, then refresh the Pages site.
 
 ## Edit a clue
 
@@ -86,9 +82,11 @@ Clues live in `public/questions.js`. You do not need to change the other files.
 - `options` is the list shown before the answer, for a choose-all clue.
 - `hostNotes` is shown to the host after the reveal.
 - `holdNote` is the start-screen reason a draft is waiting. Do not put the answer in it.
+- `hideAnswerText: true` hides the text answer; a clue with this setting needs required answer media instead.
 - `media.required` keeps the clue off the board until one of `sources` loads. A clue can list a video and a picture; the first file that loads is used.
 - `media.show` is `"question"` (default, shown with the clue) or `"answer"` (shown only after Reveal answer).
 - For a YouTube clip, use `kind: "youtube"` and `videoId: "xxxxxxxxxxx"` (11 characters). The host can play, pause, and resume with the embed controls. Needs network access.
+- On a video or YouTube source, optional `startAt` and `endAt` values set the clip’s start and stop times in whole-number seconds. For example, `startAt: 42, endAt: 55` plays from 0:42 and stops at 0:55. `autoplay: true` attempts playback when the media appears; the browser may still require a click.
 
 To check the file after an edit:
 

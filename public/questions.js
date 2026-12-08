@@ -9,7 +9,11 @@
    answerMode: "one" | "any" | "all" | "ordered"
    participation: "any" | "one" | "every"
    status: "ready" | "draft"
+   hint: optional text shown by a toggle below the question
+   hideAnswerText: true hides the text answer; required answer media can complete the clue
    media source kind: "image" | "video" | "audio" | "youtube" (use videoId for YouTube)
+   video/youtube source startAt and endAt: optional whole-number seconds
+   media source autoplay: optional, attempts playback when shown
    media.show: "question" (default) | "answer" (only after Reveal answer)
 */
 (function () {
@@ -255,25 +259,13 @@
         answerType: "performance",
         answerMode: "one",
         participation: "any",
+        hideAnswerText: true,
         prompt:
           'Play the "Drop drop like grapes" remix, pause it, and sing the next line.',
-        answers: [
-          [
-            "This raining got ice cube",
-            "I go and see it's true",
-            "The raining drop like grapes",
-            "Drop, drop, drop, drop",
-            "I can feel it",
-            "I take the ice cube — it's cold",
-            "I put inside my tongue",
-            "I feel is ice and throw back",
-          ].join("\n"),
-        ],
-        revealLabel: "Lyrics",
         hostCue:
           "Use the YouTube controls to play, pause, and resume. Pause mid-song and ask for the next line. Award points if it is recognizable.",
         hostNotes:
-          "Host judgment. Accept close Singlish wording. You can pause again for another team if you want a second attempt.",
+          "Host judgment. Accept close Singlish wording. The reveal video starts at 0:24; press Play if autoplay is blocked.",
         media: [
           {
             required: true,
@@ -283,7 +275,24 @@
               {
                 kind: "youtube",
                 videoId: "EzUjghLO3qc",
+                startAt: 3,
+                endAt: 26,
                 alt: "Singapore Woman Hail Reaction remix — Drop drop like grapes",
+              },
+            ],
+          },
+          {
+            required: true,
+            show: "answer",
+            label: "Lyrics continuation",
+            caption: "Continue from 0:24",
+            sources: [
+              {
+                kind: "youtube",
+                videoId: "EzUjghLO3qc",
+                startAt: 24,
+                autoplay: true,
+                alt: "Singapore Woman Hail Reaction remix — lyrics continuation",
               },
             ],
           },
@@ -365,8 +374,21 @@
         participation: "any",
         prompt:
           "In a playful Christmas announcement, which country presented Mr. & Mrs. Claus with e-passports?",
+        hint: "The country claims the sea bed of the North Pole.",
         answers: ["Canada"],
         media: [
+          {
+            required: false,
+            show: "question",
+            label: "Mr. and Mrs. Claus",
+            sources: [
+              {
+                src: "images/mr-mrs-claus.jpg",
+                kind: "image",
+                alt: "Mr. and Mrs. Claus reading a list and holding presents",
+              },
+            ],
+          },
           {
             required: false,
             show: "answer",
@@ -391,6 +413,7 @@
         participation: "any",
         prompt:
           "Saint Nicholas, the 4th-century Christian bishop who inspired the figure of Santa Claus, was born in Patara, an ancient city in which modern-day country?",
+        hint: "Transcontinental country.",
         answers: ["Türkiye", "Turkey"],
         revealLabel: "Accept any of these",
         media: [
@@ -571,6 +594,7 @@
         answerMode: "one",
         participation: "any",
         prompt: "Which country does this flag belong to?",
+        hint: "Known for sherpas and gurkhas.",
         answers: ["Nepal"],
         hostCue: "The flag is the clue.",
         media: [
