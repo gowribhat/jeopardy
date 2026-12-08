@@ -154,19 +154,19 @@ body:has(.shell[data-screen="board"]) {
 .shell[data-screen="question"] .top {
   flex: none;
   position: relative;
-  padding-top: 0.45rem;
-  padding-bottom: 0.5rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.4rem;
 }
 
 .shell[data-screen="board"] .top::after,
 .shell[data-screen="question"] .top::after {
-  margin-top: 0.4rem;
+  margin-top: 0.3rem;
 }
 
 .shell[data-screen="board"] .chip,
 .shell[data-screen="question"] .chip {
   min-width: 6.25rem;
-  padding: 0.25rem 0.55rem 0.3rem;
+  padding: 0.2rem 0.5rem 0.25rem;
 }
 
 .shell[data-screen="board"] .chip-score,
@@ -283,6 +283,7 @@ body:has(.shell[data-screen="final"]) {
   flex: none;
   margin: 0 auto;
   font-size: clamp(1.35rem, 2.2vw + 1vh, 2.7rem);
+  line-height: 1.12;
 }
 
 .prompt-row {
@@ -292,7 +293,7 @@ body:has(.shell[data-screen="final"]) {
   align-items: start;
   gap: 0.55rem;
   width: 100%;
-  max-width: min(84vw, 64rem);
+  max-width: min(80vw, 58rem);
   margin: 0.35rem auto 0.65rem;
 }
 
@@ -377,8 +378,26 @@ body:has(.shell[data-screen="final"]) {
   gap: 0.75rem;
 }
 
+.shell[data-screen="question"] .media-grid:has(> figure:nth-child(3)) {
+  gap: 0.9rem;
+}
+
+.shell[data-screen="question"] .media-grid:has(> figure:nth-child(3)) figure {
+  flex: 0 1 auto;
+  width: fit-content;
+}
+
+.shell[data-screen="question"] .media-grid:has(> figure:nth-child(3)) .media-frame:has(> img) {
+  flex: 0 1 auto;
+  width: fit-content;
+}
+
+.shell[data-screen="question"] .media-grid:has(> figure:nth-child(3)) .media-frame img {
+  width: auto;
+}
+
 .shell[data-screen="question"] .media-grid figure {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -410,13 +429,14 @@ body:has(.shell[data-screen="final"]) {
 }
 
 .shell[data-screen="question"] .media-frame:has(> img) {
-  flex: 0 1 auto;
-  width: fit-content;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
   height: 100%;
 }
 
 .shell[data-screen="question"] .media-frame img {
-  width: auto;
+  width: 100%;
   height: 100%;
   max-width: 100%;
   max-height: 100%;
@@ -516,14 +536,57 @@ body:has(.shell[data-screen="final"]) {
 
 .shell[data-screen="board"] main {
   overflow: hidden;
-  padding-top: 0.55rem;
-  padding-bottom: 0.55rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.4rem;
 }
 
 .shell[data-screen="board"] .progress {
   flex: none;
-  margin: 0 0 0.45rem;
-  font-size: 0.92rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+@media (min-width: 1101px) {
+  .shell[data-screen="board"] .top {
+    display: grid;
+    grid-template-columns: max-content auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.85rem;
+  }
+
+  .shell[data-screen="board"] .top-row {
+    display: contents;
+  }
+
+  .shell[data-screen="board"] .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .shell[data-screen="board"] .brand > div {
+    grid-template-rows: auto;
+  }
+
+  .shell[data-screen="board"] .chip-row {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .shell[data-screen="board"] .top-aside {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .shell[data-screen="board"] .top::after {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: calc(100% + 2 * clamp(0.85rem, 1.8vw, 1.4rem));
+  }
 }
 
 .top {
@@ -571,7 +634,7 @@ body:has(.shell[data-screen="final"]) {
 .shell[data-screen="board"] .brand > div,
 .shell[data-screen="question"] .brand > div {
   display: grid;
-  grid-template-rows: auto 1.4rem;
+  grid-template-rows: auto 1.15rem;
 }
 
 .brand h1 {
@@ -594,7 +657,7 @@ body:has(.shell[data-screen="final"]) {
 
 h1 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-size: clamp(1.25rem, 2.15vw, 1.8rem);
   line-height: 1.1;
   letter-spacing: 0.01em;
   font-weight: 700;
@@ -617,7 +680,7 @@ h1 {
   overflow-x: auto;
   width: 100%;
   max-width: none;
-  padding: 0.55rem 0 0.1rem;
+  padding: 0.35rem 0 0.1rem;
   scrollbar-width: thin;
   justify-content: flex-start;
 }
@@ -1015,19 +1078,11 @@ input[type="checkbox"], input[type="radio"] {
   justify-content: center;
   text-align: center;
   color: var(--cream);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 55%),
-    var(--pine);
+  background: var(--pine);
   font-size: clamp(0.82rem, 1.05vw + 0.15vh, 1.15rem);
   line-height: 1.12;
   letter-spacing: 0.02em;
-  border-bottom: 2px solid var(--gold);
-}
-
-.column:nth-child(even) .column-title {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 55%),
-    var(--cranberry);
+  border-bottom: 2px solid rgba(221, 169, 40, 0.8);
 }
 
 .tile, .tile-used {
