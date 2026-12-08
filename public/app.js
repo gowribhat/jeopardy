@@ -25,6 +25,9 @@
     menuOpen: false,
     adjustTeamId: "",
     adjustAmount: "100",
+    scoreMoment: null,
+    scoreMomentTimer: null,
+    podiumRevealed: 0,
     media: {}
   };
   var ignoringPop = false;
@@ -258,7 +261,6 @@
     var brand = h(
       "div",
       { class: "brand" },
-      h("span", { class: "star", "aria-hidden": "true" }, "★"),
       h(
         "div",
         {},
@@ -271,7 +273,7 @@
       "header",
       { class: "top" },
       h("div", { class: "top-row" }, brand, actions),
-      state.screen === "setup" ? null : chipRow()
+      state.screen === "setup" || state.screen === "final" ? null : chipRow()
     );
   }
 
@@ -316,18 +318,24 @@
       state.teams.map(function (team, index) {
         var name = QuizGame.displayName(team, index);
         var leading = leaders.indexOf(team.id) !== -1;
+        var scoreMoment = ui.scoreMoment && ui.scoreMoment[team.id];
         return h(
           "div",
           {
-            class: "chip" + (leading ? " leader" : ""),
+            class: "chip" + (leading ? " leader" : "") + (scoreMoment ? " score-changed" : ""),
             "aria-label": name + (leading ? ", in the lead, " : ", ") + QuizGame.formatAmount(team.score, state)
           },
           h("span", { class: "chip-name" }, (leading ? "★ " : "") + name),
           h(
             "span",
-            { class: "chip-score" + (team.score < 0 ? " is-negative" : "") },
-            QuizGame.formatAmount(team.score, state)
-          )
+            { class: "chip-score-line" },
+            h(
+              "span",
+              { class: "chip-score" + (team.score < 0 ? " is-negative" : "") },
+              QuizGame.formatAmount(team.score, state)
+            ),
+            scoreMoment ? h("span", { class: "score-moment", "aria-hidden": "true" }, scoreMoment) : null
+          ),
         );
       })
     );
@@ -354,7 +362,22 @@
     return h(
       "details",
       { class: "settings-menu", open: ui.menuOpen },
-      h("summary", { "aria-label": "Host settings" }, "Settings"),
+      h(
+        "summary",
+        { "aria-label": "Host settings" },
+        h(
+          "svg",
+          {
+            class: "settings-icon",
+            viewBox: "0 0 24 24",
+            "aria-hidden": "true",
+            focusable: "false"
+          },
+          h("path", {
+            d: "M19.14 12.94c.04-.3.06-.62.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.28 7.28 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.74a.5.5 0 0 0-.5.42L9.27 4.96c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54a.5.5 0 0 0 .5.42h3.74a.5.5 0 0 0 .5-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"
+          })
+        )
+      ),
       h(
         "div",
         { class: "settings-panel" },
@@ -639,25 +662,79 @@
       .sort(function (a, b) {
         return b.team.score - a.team.score || a.index - b.index;
       });
+    var podium = ranked.slice(0, 3);
+    var revealed = Math.min(ui.podiumRevealed, podium.length);
+    var nextRank = podium.length - revealed - 1;
+    var justRevealedRank = revealed ? podium.length - revealed : -1;
+    var podiumOrder = [1, 0, 2];
+    var placeNames = ["1st place", "2nd place", "3rd place"];
     var leaders = QuizGame.leaderIds(state.teams);
+    var podiumStatus = revealed === 0
+      ? "Ready to reveal the podium?"
+      : revealed === podium.length
+        ? QuizGame.displayName(podium[0].team, podium[0].index) + " takes the win!"
+        : placeNames[justRevealedRank] + " goes to " +
+          QuizGame.displayName(podium[justRevealedRank].team, podium[justRevealedRank].index) + "!";
     return h(
       "main",
       { class: "final-screen", id: "main" },
-      h("h2", { class: "final-title" }, "Final scores"),
-      h(
-        "ol",
-        { class: "final-list" },
-        ranked.map(function (row, place) {
-          var leading = leaders.indexOf(row.team.id) !== -1;
-          return h(
-            "li",
-            { class: "final-row" + (leading ? " is-winner" : "") },
-            h("span", { class: "final-place" }, String(place + 1)),
-            h("span", { class: "final-name" }, (leading ? "★ " : "") + QuizGame.displayName(row.team, row.index)),
-            h("span", { class: "final-score" }, QuizGame.formatAmount(row.team.score, state))
-          );
-        })
-      ),
+      h("h2", { class: "final-title", tabindex: "-1", dataset: { focus: "final-title" } }, revealed < podium.length ? "The final showdown" : "Final standings"),
+      h("p", { class: "podium-prompt", role: "status" }, podiumStatus),
+      podium.length
+        ? h(
+            "div",
+            { class: "podium" },
+            podiumOrder.filter(function (place) {
+              return place < podium.length;
+            }).map(function (place) {
+              var row = podium[place];
+              var isRevealed = place >= podium.length - revealed;
+              var isWinner = place === 0;
+              var placeClass = ["first", "second", "third"][place];
+              return h(
+                "div",
+                {
+                  class: "podium-slot podium-slot-" + placeClass +
+                    (isRevealed ? " is-revealed" : " is-hidden") +
+                    (place === justRevealedRank ? " is-new" : "")
+                },
+                h(
+                  "div",
+                  { class: "podium-result" },
+                  h("span", { class: "podium-name" }, isRevealed ? QuizGame.displayName(row.team, row.index) : "???"),
+                  h("span", { class: "podium-score" }, isRevealed ? QuizGame.formatAmount(row.team.score, state) : "—")
+                ),
+                h(
+                  "div",
+                  { class: "podium-stand" },
+                  isWinner && isRevealed ? h("span", { class: "podium-crown", "aria-hidden": "true" }, "★") : null,
+                  h("span", {}, String(place + 1))
+                ),
+                h("span", { class: "podium-place" }, placeNames[place])
+              );
+            })
+          )
+        : null,
+      revealed < podium.length
+        ? h(
+            "button",
+            { class: "btn btn-primary btn-large podium-next", dataset: { action: "podium-next", focus: "podium-next" } },
+            nextRank === 0 ? "Reveal the winner" : "Reveal " + placeNames[nextRank]
+          )
+        : h(
+            "ol",
+            { class: "final-list" },
+            ranked.map(function (row, place) {
+              var leading = leaders.indexOf(row.team.id) !== -1;
+              return h(
+                "li",
+                { class: "final-row" + (leading ? " is-winner" : "") },
+                h("span", { class: "final-place" }, String(place + 1)),
+                h("span", { class: "final-name" }, (leading ? "★ " : "") + QuizGame.displayName(row.team, row.index)),
+                h("span", { class: "final-score" }, QuizGame.formatAmount(row.team.score, state))
+              );
+            })
+          ),
       h(
         "div",
         { class: "btn-row center final-actions" },
@@ -708,7 +785,6 @@
 
   function scoreDock(q) {
     var parts = [];
-    if (q.hostNotes) parts.push(note(q.hostNotes, "Host note"));
     if (needsGuesses(q)) parts.push(guessWorksheet(q));
     if (state.active.closestIds && q.answerType === "closest") parts.push(closestNote());
     parts.push(teamPicker(q));
@@ -880,10 +956,6 @@
     if (needsGuesses(q)) parts.push(guessWorksheet(q));
     if (!parts.length) return null;
     return h("section", { class: "dock" }, parts);
-  }
-
-  function note(text, label) {
-    return h("div", { class: "note" }, label ? h("div", { class: "note-label" }, label) : null, text);
   }
 
   function needsGuesses(q) {
@@ -1100,6 +1172,10 @@
   }
 
   function resetGame() {
+    if (ui.scoreMomentTimer) window.clearTimeout(ui.scoreMomentTimer);
+    ui.scoreMoment = null;
+    ui.scoreMomentTimer = null;
+    ui.podiumRevealed = 0;
     var fresh = QuizGame.defaultState();
     Object.keys(state).forEach(function (key) {
       delete state[key];
@@ -1196,11 +1272,20 @@
 
   function endGame() {
     ui.menuOpen = false;
+    ui.podiumRevealed = 0;
+    ui.focusKey = "final-title";
     state.active = null;
     state.screen = "final";
     save();
     pushHistory();
     render();
+    scrollFinalToTop();
+  }
+
+  function scrollFinalToTop() {
+    var finalScreen = root.querySelector(".final-screen");
+    if (finalScreen) finalScreen.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
 
   function onPopState(event) {
@@ -1266,9 +1351,28 @@
         if (team.id === id) team.score += sign * amount;
       });
     });
+    showScoreMoment(ids, sign, amount);
     var names = ids.map(teamNameById).join(", ");
     var message = (sign > 0 ? "Added " : "Deducted ") + QuizGame.formatAmount(amount, state) + (sign > 0 ? " to " : " from ") + names + ".";
     closePlayed(message);
+  }
+
+  function showScoreMoment(teamIds, sign, amount) {
+    if (ui.scoreMomentTimer) window.clearTimeout(ui.scoreMomentTimer);
+    ui.scoreMoment = {};
+    teamIds.forEach(function (id) {
+      ui.scoreMoment[id] = (sign > 0 ? "+" : "-") + QuizGame.formatAmount(amount, state);
+    });
+    ui.scoreMomentTimer = window.setTimeout(function () {
+      ui.scoreMoment = null;
+      ui.scoreMomentTimer = null;
+      root.querySelectorAll(".score-moment").forEach(function (moment) {
+        moment.remove();
+      });
+      root.querySelectorAll(".chip.score-changed").forEach(function (chip) {
+        chip.classList.remove("score-changed");
+      });
+    }, 1400);
   }
 
   function findClosest() {
@@ -1328,6 +1432,7 @@
     });
     if (!team) return;
     team.score += sign * amount;
+    showScoreMoment([id], sign, amount);
     save();
     flash((sign > 0 ? "Added " : "Deducted ") + QuizGame.formatAmount(amount, state) + (sign > 0 ? " to " : " from ") + QuizGame.displayName(team, state.teams.indexOf(team)) + ".");
     ui.menuOpen = true;
@@ -1421,6 +1526,12 @@
       if (ui.presenting) endPresent();
       else beginPresent();
     } else if (action === "open") openQuestion(btn.dataset.questionId);
+    else if (action === "podium-next") {
+      ui.podiumRevealed = Math.min(ui.podiumRevealed + 1, Math.min(state.teams.length, 3));
+      ui.focusKey = ui.podiumRevealed < Math.min(state.teams.length, 3) ? "podium-next" : "final-title";
+      render();
+      scrollFinalToTop();
+    }
     else if (action === "toggle-hint") {
       ui.hintVisible = !ui.hintVisible;
       ui.focusKey = "hint-toggle";

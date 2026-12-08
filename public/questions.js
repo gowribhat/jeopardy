@@ -185,8 +185,6 @@
           "Prince Edward Road (CC32)",
         ],
         revealLabel: "All three stations",
-        hostNotes:
-          "Short names are enough: Keppel, Cantonment, and Prince Edward Road.",
         media: [
           {
             required: true,
@@ -264,8 +262,6 @@
           'Play the "Drop drop like grapes" remix, pause it, and sing the next line.',
         hostCue:
           "Use the YouTube controls to play, pause, and resume. Pause mid-song and ask for the next line. Award points if it is recognizable.",
-        hostNotes:
-          "Host judgment. Accept close Singlish wording. The reveal video starts at 0:24; press Play if autoplay is blocked.",
         media: [
           {
             required: true,
@@ -686,8 +682,6 @@
           "I’m a country in the Middle East, sharing my name with a famous river and a basketball legend. And there’s someone with my name right here in the office. Which country am I?",
         answers: ["Jordan"],
         revealLabel: "Jordan",
-        hostNotes:
-          "The river is the Jordan River. The sports legend is Michael Jordan. The last clue refers to your colleague Jordan.",
         media: [
           {
             required: false,
@@ -735,10 +729,8 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Who is this person from our office?",
-        answers: ["Placeholder Person"],
-        holdNote:
-          "TODO: Replace the zoomed-in/zoomed-out images and answer with an office colleague before play.",
+        prompt: "Whose eyes are these?",
+        answers: ["Alfred"],
         media: [
           {
             required: true,
@@ -746,21 +738,21 @@
             label: "Zoomed in",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/alfred-qn.jpg",
                 kind: "image",
-                alt: "Temporary placeholder zoomed-in image for Guess Who",
+                alt: "Zoomed-in photo of Alfred",
               },
             ],
           },
           {
             required: true,
             show: "answer",
-            label: "Reveal",
+            label: "Reveal Alfred",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/alfred-ans.jpg",
                 kind: "image",
-                alt: "Temporary placeholder reveal image for Guess Who",
+                alt: "Alfred",
               },
             ],
           },
@@ -774,10 +766,8 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Who is this person from our office?",
-        answers: ["Placeholder Person"],
-        holdNote:
-          "TODO: Replace the zoomed-in/zoomed-out images and answer with an office colleague before play.",
+        prompt: "Who is this married person?",
+        answers: ["Kenny"],
         media: [
           {
             required: true,
@@ -785,21 +775,21 @@
             label: "Zoomed in",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/kenny-qn.jpg",
                 kind: "image",
-                alt: "Temporary placeholder zoomed-in image for Guess Who",
+                alt: "Zoomed-in photo of Kenny",
               },
             ],
           },
           {
             required: true,
             show: "answer",
-            label: "Reveal",
+            label: "Reveal Kenny",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/kenny-ans.jpg",
                 kind: "image",
-                alt: "Temporary placeholder reveal image for Guess Who",
+                alt: "Kenny",
               },
             ],
           },
@@ -813,10 +803,8 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Who is this person from our office?",
-        answers: ["Placeholder Person"],
-        holdNote:
-          "TODO: Replace the zoomed-in/zoomed-out images and answer with an office colleague before play.",
+        prompt: "Whose ears are these?",
+        answers: ["Nigel"],
         media: [
           {
             required: true,
@@ -824,21 +812,21 @@
             label: "Zoomed in",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/nigel-qn.jpg",
                 kind: "image",
-                alt: "Temporary placeholder zoomed-in image for Guess Who",
+                alt: "Zoomed-in photo of Nigel",
               },
             ],
           },
           {
             required: true,
             show: "answer",
-            label: "Reveal",
+            label: "Reveal Nigel",
             sources: [
               {
-                src: "images/nepal-flag.jpg",
+                src: "images/nigel-ans.jpg",
                 kind: "image",
-                alt: "Temporary placeholder reveal image for Guess Who",
+                alt: "Nigel",
               },
             ],
           },
@@ -848,79 +836,25 @@
         id: "guess-who-400",
         category: "Guess Who",
         points: 400,
-        status: "ready",
+        status: "draft",
         answerType: "one",
         answerMode: "one",
         participation: "any",
         prompt: "Who is this person from our office?",
-        answers: ["Placeholder Person"],
-        holdNote:
-          "TODO: Replace the zoomed-in/zoomed-out images and answer with an office colleague before play.",
-        media: [
-          {
-            required: true,
-            show: "question",
-            label: "Zoomed in",
-            sources: [
-              {
-                src: "images/nepal-flag.jpg",
-                kind: "image",
-                alt: "Temporary placeholder zoomed-in image for Guess Who",
-              },
-            ],
-          },
-          {
-            required: true,
-            show: "answer",
-            label: "Reveal",
-            sources: [
-              {
-                src: "images/nepal-flag.jpg",
-                kind: "image",
-                alt: "Temporary placeholder reveal image for Guess Who",
-              },
-            ],
-          },
-        ],
+        answers: ["TODO"],
+        holdNote: "Add a colleague's photos and answer before play.",
       },
       {
         id: "guess-who-500",
         category: "Guess Who",
         points: 500,
-        status: "ready",
+        status: "draft",
         answerType: "one",
         answerMode: "one",
         participation: "any",
         prompt: "Who is this person from our office?",
-        answers: ["Placeholder Person"],
-        holdNote:
-          "TODO: Replace the zoomed-in/zoomed-out images and answer with an office colleague before play.",
-        media: [
-          {
-            required: true,
-            show: "question",
-            label: "Zoomed in",
-            sources: [
-              {
-                src: "images/nepal-flag.jpg",
-                kind: "image",
-                alt: "Temporary placeholder zoomed-in image for Guess Who",
-              },
-            ],
-          },
-          {
-            required: true,
-            show: "answer",
-            label: "Reveal",
-            sources: [
-              {
-                src: "images/nepal-flag.jpg",
-                kind: "image",
-                alt: "Temporary placeholder reveal image for Guess Who",
-              },
-            ],
-          },
-        ],
+        answers: ["TODO"],
+        holdNote: "Add a colleague's photos and answer before play.",
       },
     ],
   };

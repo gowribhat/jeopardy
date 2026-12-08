@@ -80,7 +80,6 @@ Clues live in `public/questions.js`. You do not need to change the other files.
 - `answerMode` is `one` (show the first answer), `any` (any listed answer is full credit), `all` (they should get every answer), or `ordered` (picture order).
 - `participation` is `any` (you pick who scores), `one` (you pick the team that answered), or `every` (every team has a guess).
 - `options` is the list shown before the answer, for a choose-all clue.
-- `hostNotes` is shown to the host after the reveal.
 - `holdNote` is the start-screen reason a draft is waiting. Do not put the answer in it.
 - `hideAnswerText: true` hides the text answer; a clue with this setting needs required answer media instead.
 - `media.required` keeps the clue off the board until one of `sources` loads. A clue can list a video and a picture; the first file that loads is used.
