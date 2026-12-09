@@ -607,8 +607,8 @@ body:has(.shell[data-screen="final"]) {
   display: block;
   height: 2px;
   margin: 0.55rem calc(-1 * clamp(0.85rem, 1.8vw, 1.4rem)) 0;
-  background: linear-gradient(90deg, transparent 0 8%, var(--gold) 8% 23%, var(--cranberry) 23% 26%, var(--gold) 26% 82%, transparent 82%);
-  opacity: 0.8;
+  background: linear-gradient(90deg, transparent, var(--gold) 15%, var(--gold) 85%, transparent);
+  opacity: 0.7;
 }
 
 .top-row {
