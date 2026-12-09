@@ -51,14 +51,34 @@ QUIZ.questions.forEach(function (q) {
   expect(QuizGame.isOnBoard(q, QUIZ), q.id + " should appear on the board");
 });
 
+var diskMedia = {};
+var missingOptionalMedia = [];
+QUIZ.questions.forEach(function (q) {
+  (q.media || []).forEach(function (group) {
+    var found = null;
+    (group.sources || []).forEach(function (source) {
+      if (found) return;
+      if (source.kind === "youtube") {
+        found = source;
+      } else if (source.src && fs.existsSync(path.join(root, "public", source.src))) {
+        found = source;
+      }
+    });
+    diskMedia[group.key] = { done: true, source: found };
+    if (!found && !group.required && (group.sources || []).length) {
+      missingOptionalMedia.push(q.id + " (" + QuizGame.missingFilesText(group) + ")");
+    }
+  });
+});
+
 var todos = QUIZ.questions.filter(function (q) {
-  return QuizGame.isIncomplete(q, blankMedia);
+  return QuizGame.isIncomplete(q, diskMedia);
 });
 var todoWithPlaceholder = QUIZ.questions.filter(function (q) {
   return !q.hideAnswerText && !QuizGame.usableAnswers(q).length;
 });
 todoWithPlaceholder.forEach(function (q) {
-  expect(QuizGame.isIncomplete(q, blankMedia), q.id + " with TODO answer should be marked incomplete");
+  expect(QuizGame.isIncomplete(q, diskMedia), q.id + " with TODO answer should be marked incomplete");
 });
 
 var mediaReady = {};
@@ -121,5 +141,21 @@ if (failed) {
 }
 console.log("Quiz data looks OK.");
 console.log("On the board: " + QUIZ.questions.length);
-console.log("Marked TODO with blank/missing media: " + todos.length);
-console.log("Answers still TODO: " + todoWithPlaceholder.length);
+console.log("Ready to play: " + (QUIZ.questions.length - todos.length));
+console.log("Still incomplete: " + todos.length);
+todos.forEach(function (q) {
+  var reasons = [];
+  if (q.status === "draft") reasons.push("status is draft");
+  if (!q.hideAnswerText && !QuizGame.usableAnswers(q).length) reasons.push("answer is TODO");
+  var missingReq = QuizGame.missingRequiredMedia(q, diskMedia);
+  missingReq.forEach(function (group) {
+    reasons.push(QuizGame.missingFilesText(group));
+  });
+  console.log("  - " + q.id + " (" + q.category + " " + q.points + "): " + reasons.join(", "));
+});
+if (missingOptionalMedia.length) {
+  console.log("Missing optional media: " + missingOptionalMedia.length);
+  missingOptionalMedia.forEach(function (item) {
+    console.log("  - " + item);
+  });
+}

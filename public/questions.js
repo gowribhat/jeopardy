@@ -220,7 +220,8 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Name the TikTok CEO who told a US senator that he is Singaporean?",
+        prompt:
+          "Name the TikTok CEO who told a US senator that he is Singaporean?",
         answers: ["Shou Zi Chew"],
         media: [
           {
@@ -766,43 +767,6 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Who is this married person?",
-        answers: ["Kenny"],
-        media: [
-          {
-            required: true,
-            show: "question",
-            label: "Zoomed in",
-            sources: [
-              {
-                src: "images/kenny-qn.jpg",
-                kind: "image",
-                alt: "Zoomed-in photo of Kenny",
-              },
-            ],
-          },
-          {
-            required: true,
-            show: "answer",
-            label: "Reveal Kenny",
-            sources: [
-              {
-                src: "images/kenny-ans.jpg",
-                kind: "image",
-                alt: "Kenny",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "guess-who-300",
-        category: "Guess Who",
-        points: 300,
-        status: "ready",
-        answerType: "one",
-        answerMode: "one",
-        participation: "any",
         prompt: "Whose ears are these?",
         answers: ["Nigel"],
         media: [
@@ -833,28 +797,115 @@
         ],
       },
       {
-        id: "guess-who-400",
+        id: "guess-who-300",
         category: "Guess Who",
-        points: 400,
-        status: "draft",
+        points: 300,
+        status: "ready",
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Who is this person from our office?",
-        answers: ["TODO"],
-        holdNote: "Add a colleague's photos and answer before play.",
+        prompt: "Who is this married person?",
+        answers: ["Kenny"],
+        media: [
+          {
+            required: true,
+            show: "question",
+            label: "Zoomed in",
+            sources: [
+              {
+                src: "images/kenny-qn.jpg",
+                kind: "image",
+                alt: "Zoomed-in photo of Kenny",
+              },
+            ],
+          },
+          {
+            required: true,
+            show: "answer",
+            label: "Reveal Kenny",
+            sources: [
+              {
+                src: "images/kenny-ans.jpg",
+                kind: "image",
+                alt: "Kenny",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "guess-who-400",
+        category: "Guess Who",
+        points: 400,
+        status: "ready",
+        answerType: "one",
+        answerMode: "one",
+        participation: "any",
+        prompt: "Whose smile is this?",
+        answers: ["Victoria"],
+        media: [
+          {
+            required: true,
+            show: "question",
+            label: "Zoomed in",
+            sources: [
+              {
+                src: "images/victoria-qn.jpeg",
+                kind: "image",
+                alt: "Zoomed-in photo of Victoria",
+              },
+            ],
+          },
+          {
+            required: true,
+            show: "answer",
+            label: "Reveal Victoria",
+            sources: [
+              {
+                src: "images/victoria-ans.jpeg",
+                kind: "image",
+                alt: "Victoria",
+              },
+            ],
+          },
+        ],
       },
       {
         id: "guess-who-500",
         category: "Guess Who",
         points: 500,
-        status: "draft",
+        status: "ready",
         answerType: "one",
         answerMode: "one",
         participation: "any",
         prompt: "Who is this person from our office?",
-        answers: ["TODO"],
-        holdNote: "Add a colleague's photos and answer before play.",
+        answers: ["Zi Chao"],
+        media: [
+          {
+            required: true,
+            show: "question",
+            label: "Zoomed in",
+            sources: [
+              {
+                src: "images/zichao-qn.jpg",
+                kind: "image",
+                alt: "Zoomed-in photo of Zi Chao",
+              },
+            ],
+          },
+          {
+            required: true,
+            show: "answer",
+            label: "Reveal Zi Chao",
+            sources: [
+              {
+                src: "images/zichao-ans.jpg",
+                kind: "image",
+                alt: "Zi Chao",
+              },
+            ],
+          },
+        ],
       },
     ],
   };

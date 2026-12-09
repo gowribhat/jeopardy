@@ -39,7 +39,7 @@
     if (!text) return "";
     if (/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
     var match = text.match(
-      /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i
+      /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i,
     );
     return match ? match[1] : "";
   }
@@ -74,7 +74,8 @@
   }
 
   function participationOf(q) {
-    if (q && PARTICIPATION.indexOf(q.participation) !== -1) return q.participation;
+    if (q && PARTICIPATION.indexOf(q.participation) !== -1)
+      return q.participation;
     return "any";
   }
 
@@ -86,26 +87,36 @@
     var categories = categoriesOf(quiz);
     if (!q || typeof q !== "object") return "A clue is not an object.";
     if (!cleanText(q.id)) return "A clue is missing an id.";
-    if (categories.indexOf(q.category) === -1) return q.id + " uses an unknown category.";
-    if (STATUSES.indexOf(q.status) === -1) return q.id + " must have status ready or draft.";
-    if (ANSWER_TYPES.indexOf(q.answerType) === -1) return q.id + " has an unknown answerType.";
-    if (q.answerMode && ANSWER_MODES.indexOf(q.answerMode) === -1) return q.id + " has an unknown answerMode.";
+    if (categories.indexOf(q.category) === -1)
+      return q.id + " uses an unknown category.";
+    if (STATUSES.indexOf(q.status) === -1)
+      return q.id + " must have status ready or draft.";
+    if (ANSWER_TYPES.indexOf(q.answerType) === -1)
+      return q.id + " has an unknown answerType.";
+    if (q.answerMode && ANSWER_MODES.indexOf(q.answerMode) === -1)
+      return q.id + " has an unknown answerMode.";
     if (q.participation && PARTICIPATION.indexOf(q.participation) === -1) {
       return q.id + " has an unknown participation.";
     }
-    if (!Number.isInteger(q.points) || q.points <= 0) return q.id + " needs a positive whole-number point value.";
+    if (!Number.isInteger(q.points) || q.points <= 0)
+      return q.id + " needs a positive whole-number point value.";
     if (q.hideAnswerText) {
-      var hasRequiredAnswerMedia = (Array.isArray(q.media) ? q.media : []).some(function (group) {
-        return group && group.required && group.show === "answer";
-      });
-      if (!hasRequiredAnswerMedia) return q.id + " hides answer text but needs required answer media.";
+      var hasRequiredAnswerMedia = (Array.isArray(q.media) ? q.media : []).some(
+        function (group) {
+          return group && group.required && group.show === "answer";
+        },
+      );
+      if (!hasRequiredAnswerMedia)
+        return q.id + " hides answer text but needs required answer media.";
     }
     var mediaProblem = "";
     (Array.isArray(q.media) ? q.media : []).forEach(function (group) {
-      (group && Array.isArray(group.sources) ? group.sources : []).forEach(function (source) {
-        var problem = mediaTimingProblem(source);
-        if (problem && !mediaProblem) mediaProblem = problem;
-      });
+      (group && Array.isArray(group.sources) ? group.sources : []).forEach(
+        function (source) {
+          var problem = mediaTimingProblem(source);
+          if (problem && !mediaProblem) mediaProblem = problem;
+        },
+      );
     });
     if (mediaProblem) return q.id + " " + mediaProblem;
     return "";
@@ -116,10 +127,16 @@
     if (source.kind !== "video" && source.kind !== "youtube") {
       return "can only set startAt and endAt on video or YouTube media.";
     }
-    if (source.startAt != null && (!Number.isInteger(source.startAt) || source.startAt < 0)) {
+    if (
+      source.startAt != null &&
+      (!Number.isInteger(source.startAt) || source.startAt < 0)
+    ) {
       return "needs startAt to be a non-negative whole number of seconds.";
     }
-    if (source.endAt != null && (!Number.isInteger(source.endAt) || source.endAt < 0)) {
+    if (
+      source.endAt != null &&
+      (!Number.isInteger(source.endAt) || source.endAt < 0)
+    ) {
       return "needs endAt to be a non-negative whole number of seconds.";
     }
     var startAt = source.startAt == null ? 0 : source.startAt;
@@ -166,17 +183,20 @@
                 alt: cleanText(source && source.alt),
                 startAt: source.startAt,
                 endAt: source.endAt,
-                autoplay: Boolean(source.autoplay)
+                autoplay: Boolean(source.autoplay),
               };
             }
-            var kind = source && (source.kind === "video" || source.kind === "audio") ? source.kind : "image";
+            var kind =
+              source && (source.kind === "video" || source.kind === "audio")
+                ? source.kind
+                : "image";
             return {
               src: safeMediaSrc(source && source.src),
               kind: kind,
               alt: cleanText(source && source.alt),
               startAt: source && source.startAt,
               endAt: source && source.endAt,
-              autoplay: Boolean(source && source.autoplay)
+              autoplay: Boolean(source && source.autoplay),
             };
           })
           .filter(function (source) {
@@ -189,8 +209,10 @@
 
   function validateQuiz(quiz) {
     var errors = [];
-    if (!quiz || !Array.isArray(quiz.categories) || !quiz.categories.length) errors.push("Add a categories list.");
-    if (!quiz || !Array.isArray(quiz.questions)) return errors.concat(["Add a questions list."]);
+    if (!quiz || !Array.isArray(quiz.categories) || !quiz.categories.length)
+      errors.push("Add a categories list.");
+    if (!quiz || !Array.isArray(quiz.questions))
+      return errors.concat(["Add a questions list."]);
     var seen = {};
     quiz.questions.forEach(function (q) {
       var problem = structuralProblem(q, quiz);
@@ -214,19 +236,27 @@
   function missingFilesText(group) {
     var files = (group.sources || [])
       .map(function (source) {
-        if (source.kind === "youtube") return "YouTube video " + (source.videoId || "");
+        if (source.kind === "youtube")
+          return "YouTube video " + (source.videoId || "");
         return source.src;
       })
       .filter(Boolean);
     if (!files.length) return "A file path is missing.";
     if (files.length === 1) return "Add " + files[0];
-    return "Add " + files.slice(0, -1).join(", ") + " or " + files[files.length - 1];
+    return (
+      "Add " + files.slice(0, -1).join(", ") + " or " + files[files.length - 1]
+    );
   }
 
   function formatAmount(amount, scoreState) {
     var n = Number(amount);
     var value = Number.isFinite(n) ? String(n) : "0";
-    if (!scoreState || scoreState.scoreMode === "points" || scoreState.scoreMode == null) return value + " points";
+    if (
+      !scoreState ||
+      scoreState.scoreMode === "points" ||
+      scoreState.scoreMode == null
+    )
+      return value + " points";
     if (scoreState.scoreMode === "money") return "$" + value;
     var label = cleanText(scoreState.customLabel);
     if (!label) return value + " points";
@@ -293,15 +323,19 @@
     });
   }
 
+  var DEFAULT_TEAMS = 8;
+
   function defaultState() {
+    var teams = [];
+    for (var i = 1; i <= DEFAULT_TEAMS; i++) teams.push(createTeam(i));
     return {
-      teams: [createTeam(1), createTeam(2)],
+      teams: teams,
       scoreMode: "money",
       customLabel: "",
       usedIds: [],
       screen: "setup",
       started: false,
-      active: null
+      active: null,
     };
   }
 
@@ -339,7 +373,10 @@
         return teamIds[id];
       });
     }
-    var amount = active.amount == null ? String(question.points) : String(active.amount).slice(0, 12);
+    var amount =
+      active.amount == null
+        ? String(question.points)
+        : String(active.amount).slice(0, 12);
     return {
       questionId: question.id,
       revealed: Boolean(active.revealed),
@@ -348,7 +385,7 @@
       selected: selected,
       guesses: guesses,
       actual: active.actual == null ? "" : String(active.actual).slice(0, 40),
-      closestIds: closestIds
+      closestIds: closestIds,
     };
   }
 
@@ -360,7 +397,9 @@
           return {
             id: safeId(team && team.id, fallback.id),
             name: cleanText(team && team.name).slice(0, 40),
-            score: Number.isFinite(Number(team && team.score)) ? Math.round(Number(team.score)) : 0
+            score: Number.isFinite(Number(team && team.score))
+              ? Math.round(Number(team.score))
+              : 0,
           };
         })
       : [];
@@ -403,7 +442,7 @@
       usedIds: usedIds,
       screen: screen,
       started: started,
-      active: active
+      active: active,
     };
   }
 
@@ -436,6 +475,6 @@
     leaderIds: leaderIds,
     defaultState: defaultState,
     questionById: questionById,
-    normalizeState: normalizeState
+    normalizeState: normalizeState,
   };
 })();
