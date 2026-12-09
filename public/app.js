@@ -452,17 +452,17 @@
         );
       }),
       h(
-        "button",
-        {
-          class: "btn btn-secondary",
-          disabled: state.teams.length >= QuizGame.MAX_TEAMS,
-          dataset: { action: "add-team" }
-        },
-        "Add team"
-      ),
-      h(
         "div",
         { class: "btn-row" },
+        h(
+          "button",
+          {
+            class: "btn btn-secondary",
+            disabled: state.teams.length >= QuizGame.MAX_TEAMS,
+            dataset: { action: "add-team" }
+          },
+          "Add team"
+        ),
         h(
           "button",
           { class: "btn btn-primary btn-large", dataset: { action: "start" } },

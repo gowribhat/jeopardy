@@ -800,7 +800,7 @@ h1 {
   z-index: 8;
   display: grid;
   gap: 0.55rem;
-  background: var(--card);
+  background: #ffffff;
   color: var(--ink);
   padding: 0.7rem;
   border-radius: var(--radius);
@@ -846,7 +846,15 @@ h1 {
   padding: 0.15rem 0.35rem 0.25rem;
 }
 
-.adjust-body .btn-ghost { color: var(--ink); border-color: var(--pine); }
+.top .adjust-body .btn-ghost {
+  color: var(--pine-deep);
+  border-color: var(--pine);
+  background: rgba(22, 61, 44, 0.08);
+}
+
+.top .adjust-body .btn-ghost:hover {
+  background: rgba(22, 61, 44, 0.16);
+}
 
 main {
   padding: var(--stage-pad) clamp(0.85rem, 1.8vw, 1.4rem) 1.75rem;
@@ -890,10 +898,13 @@ main {
 
 .panel.setup .btn-row {
   margin-top: 1.1rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .panel.setup .btn-large {
-  width: 100%;
+  width: auto;
+  margin-left: auto;
   box-shadow: 0 12px 28px rgba(126, 29, 48, 0.22);
 }
 
