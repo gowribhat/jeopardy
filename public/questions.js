@@ -49,10 +49,9 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "How many monitors are there?",
-        answers: ["TODO"],
-        holdNote:
-          "TODO: Confirm the number of monitors and replace this placeholder before play.",
+        prompt:
+          "How many monitors are there in labs, excluding the ones inside rooms?",
+        answers: ["75"],
       },
       {
         id: "lab-beanbags",
@@ -73,11 +72,52 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt: "Which option is not on the vending machine menu?",
-        options: ["Ruffles Chips", "Pokka Houjicha", "Mamee", "Oreos"],
-        answers: ["TODO"],
-        holdNote:
-          "TODO: Confirm the vending menu for the party date and replace this placeholder before play.",
+        prompt: "Which option is not on the vending machine menu today?",
+        options: [
+          "Houten Spin Crackers",
+          "Myojo Bowl Noodles",
+          "Mamee Monster",
+          "Lay's Classic Potato Chips",
+        ],
+        answers: ["Lay's Classic Potato Chips"],
+        media: [
+          {
+            required: false,
+            show: "answer",
+            label: "Vending machine menu 1",
+            sources: [
+              {
+                src: "images/vending-1.jpg",
+                kind: "image",
+                alt: "Vending machine menu photo 1",
+              },
+            ],
+          },
+          {
+            required: false,
+            show: "answer",
+            label: "Vending machine menu 2",
+            sources: [
+              {
+                src: "images/vending-2.jpg",
+                kind: "image",
+                alt: "Vending machine menu photo 2",
+              },
+            ],
+          },
+          {
+            required: false,
+            show: "answer",
+            label: "Vending machine menu 3",
+            sources: [
+              {
+                src: "images/vending-3.jpg",
+                kind: "image",
+                alt: "Vending machine menu photo 3",
+              },
+            ],
+          },
+        ],
       },
       {
         id: "lab-rooms",
@@ -87,8 +127,8 @@
         answerType: "one",
         answerMode: "one",
         participation: "any",
-        prompt:
-          "Which of these is not a meeting room in Ensign? Cherry, Uluru, Matterhorn, Ebony, or Cypress?",
+        prompt: "Which of these is not a meeting room in Ensign?",
+        options: ["Cherry", "Uluru", "Matterhorn", "Ebony", "Cypress"],
         answers: ["Matterhorn"],
         media: [
           {
@@ -655,7 +695,6 @@
         participation: "any",
         prompt: "Which is the only landlocked country in ASEAN?",
         answers: ["Laos"],
-        alsoAccept: ["Lao PDR", "Lao People's Democratic Republic"],
         media: [
           {
             required: false,
